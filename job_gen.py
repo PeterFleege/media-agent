@@ -1,21 +1,18 @@
-"""Keyframe options as a Nebius Job, for lesson 2.3.
+"""Keyframe images and the keyframe video as a Nebius Job.
 
-The notebook injects this file and a request into the Module 1 worker image
-(docker.io/mnrozhkov/santa-worker:v0.1.0). That image already has Sana and its libraries,
-with the Module 1 code in /app, so the Job needs no image of its own.
+Runs on the Module 1 worker image (docker.io/mnrozhkov/santa-worker:v0.1.0).
 
-The request is a small JSON file:
+Requests:
 
-    {"kind": "images", "prompts": ["...", "..."], "width": 832, "height": 480, "out": "/data/jobs/<name>"}
+    {"kind": "images", "prompts": [...], "width": 832, "height": 480, "out": "/data/jobs/<name>"}
+    {"kind": "video", "prompt": "...", "image": "/job/keyframe.png", "width": 832, "height": 480,
+     "out": "/data/jobs/<name>"}
 
-/data is your bucket. The Job writes image-0.png ... image-<N-1>.png there, plus metrics.json
-with the model load time and the generation time of each image (`load_s`, `latency_s`, as in
-Module 1's metrics_batch.json). Sana loads once for all prompts: the start and the load, the
-fixed cost F in Module 1, lesson 05, are paid once per Job, not once per image.
-2.3 asks for 832x480, the video's shape, so a video model can use the whole keyframe later.
+The Job writes image-<i>.png or video.mp4 to `out`, plus metrics.json (`load_s`, `latency_s`).
 """
 
 import json
+import shutil
 import sys
 import time
 from datetime import datetime, timezone
@@ -61,16 +58,55 @@ def make_images(
     return load_s, gen_s
 
 
+def make_video(
+    prompt: str, image_path: Path, out: Path, width: int, height: int
+) -> tuple[float, list[float]]:
+    """Load Wan2.2 image-to-video and animate the keyframe. Returns load and generation time."""
+    import torch
+    from diffusers import WanImageToVideoPipeline
+    from diffusers.utils import export_to_video
+    from PIL import Image, ImageOps
+
+    from models import WAN_I2V
+
+    spec = WAN_I2V.with_overrides(width=width, height=height)
+
+    with Image.open(image_path) as still:  # open first: a missing file fails before the download
+        first_frame = ImageOps.fit(still.convert("RGB"), spec.size)
+
+    start = time.monotonic()
+    pipe = WanImageToVideoPipeline.from_pretrained(spec.model, torch_dtype=torch.bfloat16).to("cuda")
+    load_s = time.monotonic() - start
+    log(f"video model loaded in {load_s:.1f} s")
+
+    start = time.monotonic()
+    generator = torch.Generator(device="cuda").manual_seed(spec.seed)
+    frames = pipe(image=first_frame, prompt=prompt, **spec.params, generator=generator).frames[0]
+    tmp = Path("/tmp/video.mp4")  # an MP4 can't be written straight to the bucket mount
+    export_to_video(frames, str(tmp), fps=spec.fps)
+    shutil.copyfile(tmp, out / "video.mp4")
+    gen_s = [time.monotonic() - start]
+    log(f"video.mp4 in {gen_s[0]:.1f} s")
+    return load_s, gen_s
+
+
 def main(request_path: str) -> None:
     request = json.loads(Path(request_path).read_text())
-    if request["kind"] != "images":
-        raise ValueError(f"unknown kind: {request['kind']}")
+    kind = request["kind"]
+    if kind not in ("images", "video"):
+        raise ValueError(f"unknown kind: {kind}")
     out = Path(request["out"])
     out.mkdir(parents=True, exist_ok=True)
 
     started_at = now()
-    log(f"images: {str(request['prompts'])[:80]}")
-    load_s, gen_s = make_images(request["prompts"], out, request["width"], request["height"])
+    width, height = request["width"], request["height"]
+    if kind == "images":
+        log(f"images: {str(request['prompts'])[:80]}")
+        load_s, gen_s = make_images(request["prompts"], out, width, height)
+    else:
+        log(f"video: {request['prompt'][:80]}")
+        image = Path(request["image"])
+        load_s, gen_s = make_video(request["prompt"], image, out, width, height)
     log(f"generated in {sum(gen_s):.1f} s")
 
     metrics = {
