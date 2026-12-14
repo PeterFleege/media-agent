@@ -1,0 +1,13 @@
+{
+  "keyframe": "keyframe.png",
+  "sha256": "08922d6484bac4817d0b78daaaf7e735882746d32b4be4291f2fea94387b218a",
+  "review": {
+    "verdict": "PASS",
+    "problems": [],
+    "fix": ""
+  },
+  "image_prompt": "your own image: steel_marbles.png",
+  "brief": "Idea: \nA photorealistic 3D studio render, landscape 3:2 (1536x1024). Four identical\nglossy spheres float in mid-air against a pure black background, spelling\n\"PLAY\" from left to right, one letter per sphere.\n\nLAYOUT (sphere centers, measured from the left and top edges). Each sphere's\ndiameter is about 15% of the image width:\n1. \"P\": 15% across, 53% down (lowest)\n2. \"L\": 38% across, 37% down\n3. \"A\": 63% across, 23% down (highest)\n4. \"Y\": 85% across, 46% down\nThe heights form an uneven arc, like a ball bouncing: rising from P to L to A,\nthen dropping to Y. The spheres do not touch each other or the floor.\n\nSPHERES: Highly polished chrome-glass, dark silver and mirror-like. Each has\nbright rectangular softbox reflections in the upper left and upper right, a few\nsmall curved highlights near the side edges, a faint horizontal reflection line\nacross the middle, and a thin crisp light rim around the outline.\n\nLETTERS: Uppercase, bold, clean geometric sans-serif in vivid orange (#FF7A00)\nwith a very subtle glow. Each letter is upright, faces the camera, is centered\nin its sphere, and is about half the sphere's height.\n\nFLOOR: A dark, glossy, slightly textured surface fills the bottom 30% of the\nimage, with a soft, barely visible horizon. Directly below each sphere is a\nblurred vertical reflection: an orange streak in the middle with soft\nsilver-white streaks on either side. The reflections are stretched and hazy,\nwith no readable letters or sharp sphere shapes.\n\nLIGHTING AND STYLE: Low-key studio product photography, high contrast, straight-on\neye-level camera, everything on the spheres in sharp focus. The only colors are\nblack, silver, white and orange.\n\nAVOID: extra spheres or letters, any other text, logos, watermarks, particles,\nsmoke, lens flares, colored backgrounds, stands or strings, tilted letters,\nspheres arranged in a straight line.\n\n\n\nMust show: Only four marbles in the entire image, each containing only one letter, all four marbles forming the word 'PLAY' when read from left to right.\nMust not show: More than four marbles, marbles containing more than one letter written on it.",
+  "judge_model": "zai-org/GLM-5.3-Flash",
+  "saved_at": "2026-12-14T13:18:41+00:00"
+}
