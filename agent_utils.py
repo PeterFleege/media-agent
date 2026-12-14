@@ -13,7 +13,7 @@ from pathlib import Path
 from pydantic_ai.messages import FunctionToolCallEvent
 
 MODEL_NAME = "zai-org/GLM-5.3-Flash"  # the model from 2.2
-FALLBACK_NAMES = ("MiniMaxAI/MiniMax-M3.1-Flash", "nvidia/Nemotron-3.5-Super-VL")
+FALLBACK_NAMES = ("reflection/beam", "nvidia/Nemotron-3.5-Super-VL")
 
 
 def token_factory_model(model_name: str):
